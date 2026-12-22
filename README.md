@@ -1,5 +1,8 @@
 # Basic Exporter
 
+[![Go Tests](https://github.com/donghquinn/basic_exporter/actions/workflows/test.yml/badge.svg)](https://github.com/donghquinn/basic_exporter/actions/workflows/test.yml)
+[![Coverage](https://codecov.io/gh/donghquinn/basic_exporter/graph/badge.svg)](https://codecov.io/gh/donghquinn/basic_exporter)
+
 A small Prometheus exporter for host system and network metrics. It samples
 memory, CPU, load average, and aggregate network counters on a configurable
 interval and serves them from `/metrics`.
@@ -92,7 +95,12 @@ internal/system/          Memory, CPU, and load average collector
 internal/network/         Network counter and bandwidth collector
 ```
 
-Run `go vet ./...` and `go test -race ./...` to verify changes.
+## CI
+
+- `test.yml` runs `go vet`, `go build`, and `go test -race -shuffle=on` with coverage on Go `1.27` and `stable`, then uploads `coverage.out` to Codecov using GitHub OIDC (`id-token: write`). No `CODECOV_TOKEN` secret is needed; authorize the repository with the Codecov GitHub App once so OIDC uploads are accepted.
+- `govulncheck.yml` runs `govulncheck ./...` on pushes, pull requests, and weekly.
+
+Run `go vet ./...` and `go test -race ./...` locally to verify changes.
 
 ## License
 
