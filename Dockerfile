@@ -1,5 +1,5 @@
 # ============ BASE ===========
-FROM golang:1.24rc2-alpine3.21 AS base
+FROM golang:1.27.4-alpine3.24 AS base
 
 ENV GO111MODULE=on \
     CGO_ENABLED=0 \
@@ -9,21 +9,35 @@ ENV GO111MODULE=on \
 # ========= BUILDER ==========
 FROM base AS builder
 
+RUN apk update && apk upgrade && apk add --no-cache ca-certificates
+
 WORKDIR /app
 
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
+
 COPY . .
-
-RUN go mod download
-
-RUN go build -o network_status_exporter .
+RUN go build -ldflags="-w -s -extldflags '-static'" -a -installsuffix cgo -o basic_exporter ./cmd
 
 # ========= RUNNER ==========
-FROM golang:1.24rc2-alpine3.21 AS release
+FROM alpine:3.24.3 AS release
 
-WORKDIR /home/node
+ARG USER_ID=1000
+ARG GROUP_ID=1000
 
-COPY --from=builder /app/network_status_exporter ./network_status_exporter
+RUN apk update && apk upgrade && \
+    apk add --no-cache ca-certificates tzdata && \
+    rm -rf /var/cache/apk/*
+
+RUN addgroup -g ${GROUP_ID} -S exporter && \
+    adduser -u ${USER_ID} -S exporter -G exporter -h /home/exporter -s /sbin/nologin
+
+WORKDIR /home/exporter
+
+COPY --from=builder --chown=${USER_ID}:${GROUP_ID} /app/basic_exporter ./basic_exporter
+
+USER exporter
 
 EXPOSE 9468
 
-CMD [ "./network_status_exporter" ]
+CMD ["./basic_exporter"]
