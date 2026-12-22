@@ -1,4 +1,4 @@
-services:   
+services:
   app:
     build:
       context: .
@@ -9,7 +9,3 @@ services:
       - 9468:9468
     env_file:
       - .env
-    volumes:
-      - ./.env:/home/node/.env
-      - /proc:/host_proc:ro
-      - /sys:/host_sys:ro

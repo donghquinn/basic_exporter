@@ -1,1 +1,4 @@
-GOOS=linux GOARCH=amd64 go build -o network_status_exporter main.go
+#!/bin/sh
+set -eu
+
+GOOS=linux GOARCH=amd64 go build -o basic_exporter ./cmd
